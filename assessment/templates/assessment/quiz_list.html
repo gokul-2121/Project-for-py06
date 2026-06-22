@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Skill Assessments - CareerAI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="section-header" style="padding-top: 2rem;">
+        <h2><i class="fas fa-clipboard-check" style="color: var(--accent-blue);"></i> Skill Assessments</h2>
+        <p>Take a quiz to discover which career paths match your skills and interests</p>
+    </div>
+
+    {% if quizzes %}
+    <div class="quiz-list-grid">
+        {% for quiz in quizzes %}
+        <div class="quiz-card">
+            <span class="quiz-card-category">
+                <i class="fas fa-tag"></i> {{ quiz.career_category }}
+            </span>
+            <h3>{{ quiz.title }}</h3>
+            <p>{{ quiz.description }}</p>
+            <div class="quiz-card-footer">
+                <span class="quiz-meta">
+                    <i class="fas fa-question-circle"></i> {{ quiz.question_count }} Questions
+                </span>
+                <a href="{% url 'take_quiz' quiz.id %}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-play"></i> Start Quiz
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-clipboard"></i>
+        <h3>No Quizzes Available</h3>
+        <p>Check back soon — new assessments are being added!</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

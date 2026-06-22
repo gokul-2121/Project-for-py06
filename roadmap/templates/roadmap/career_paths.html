@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Career Paths - CareerAI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="section-header" style="padding-top: 2rem;">
+        <h2><i class="fas fa-road" style="color: var(--accent-teal);"></i> Learning Roadmaps</h2>
+        <p>Choose a career path and follow a step-by-step roadmap to build your skills</p>
+    </div>
+
+    {% if user.is_authenticated %}
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <a href="{% url 'progress_dashboard' %}" class="btn btn-secondary">
+            <i class="fas fa-chart-line"></i> View My Progress Dashboard
+        </a>
+    </div>
+    {% endif %}
+
+    {% if paths %}
+    <div class="quiz-list-grid">
+        {% for path in paths %}
+        <div class="quiz-card">
+            <div class="card-icon" style="background: {{ path.color }}20; color: {{ path.color }};">
+                <i class="fas {{ path.icon }}"></i>
+            </div>
+            <h3>{{ path.name }}</h3>
+            <p>{{ path.description|truncatewords:25 }}</p>
+
+            {% if user_progress and path.id in user_progress %}
+            <div class="progress-bar-wide" style="margin-top: 1rem;">
+                <div class="fill" style="width: {{ user_progress|default_if_none:0 }}%;"></div>
+            </div>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">
+                {% with prog=user_progress %}
+                    Progress tracking available
+                {% endwith %}
+            </span>
+            {% endif %}
+
+            <div class="quiz-card-footer">
+                <div>
+                    <span class="quiz-meta">
+                        <i class="fas fa-layer-group"></i> {{ path.milestone_count }} Milestones
+                    </span>
+                    <span class="quiz-meta" style="margin-left: 1rem;">
+                        <i class="fas fa-clock"></i> {{ path.estimated_duration }}
+                    </span>
+                </div>
+                <a href="{% url 'roadmap_view' path.id %}" class="btn btn-teal btn-sm">
+                    <i class="fas fa-play"></i> Start
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-road"></i>
+        <h3>No Career Paths Available</h3>
+        <p>Career paths are being curated — check back soon!</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

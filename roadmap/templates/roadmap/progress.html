@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}My Progress - CareerAI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="roadmap-container">
+        <!-- Header -->
+        <div class="section-header" style="padding-top: 2rem;">
+            <h2><i class="fas fa-chart-line" style="color: var(--accent-teal);"></i> Progress Dashboard</h2>
+            <p>Track your learning journey across all career paths</p>
+        </div>
+
+        <!-- Overall Stats -->
+        <div class="progress-grid">
+            <div class="progress-stat-card">
+                <div class="stat-value">{{ total_completed }}</div>
+                <div class="stat-label">Milestones Completed</div>
+            </div>
+            <div class="progress-stat-card">
+                <div class="stat-value">{{ total_milestones }}</div>
+                <div class="stat-label">Total Milestones</div>
+            </div>
+            <div class="progress-stat-card">
+                <div class="stat-value">{{ overall_percentage }}%</div>
+                <div class="stat-label">Overall Completion</div>
+                <div class="progress-bar-wide">
+                    <div class="fill" style="width: {{ overall_percentage }}%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart -->
+        {% if path_progress %}
+        <div class="chart-container" style="margin-bottom: 2rem;">
+            <h3><i class="fas fa-chart-bar"></i> Progress by Career Path</h3>
+            <canvas id="progress-chart" style="max-height: 350px;"></canvas>
+        </div>
+
+        <!-- Path Cards -->
+        {% for item in path_progress %}
+        <div class="career-path-card">
+            <div class="career-path-icon" style="background: {{ item.path.color }}20; color: {{ item.path.color }};">
+                <i class="fas {{ item.path.icon }}"></i>
+            </div>
+            <div class="career-path-info" style="flex: 1;">
+                <h3>{{ item.path.name }}</h3>
+                <p>{{ item.completed }} of {{ item.total }} milestones completed</p>
+                <div class="progress-bar-wide" style="margin-top: 0.5rem;">
+                    <div class="fill" style="width: {{ item.percentage }}%;"></div>
+                </div>
+            </div>
+            <div style="text-align: center; min-width: 60px;">
+                <div style="font-size: 1.5rem; font-weight: 700; color: {{ item.path.color }};">{{ item.percentage }}%</div>
+            </div>
+            <a href="{% url 'roadmap_view' item.path.id %}" class="btn btn-sm btn-outline">
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-chart-line"></i>
+            <h3>No Progress Yet</h3>
+            <p>Start a learning roadmap to begin tracking your progress!</p>
+            <a href="{% url 'career_paths' %}" class="btn btn-primary">
+                <i class="fas fa-road"></i> Browse Career Paths
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if path_progress %}
+<script>
+    const pathLabels = [{% for item in path_progress %}'{{ item.path.name }}'{% if not forloop.last %}, {% endif %}{% endfor %}];
+    const pathData = [{% for item in path_progress %}{{ item.percentage }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+    const pathColors = [{% for item in path_progress %}'{{ item.path.color }}'{% if not forloop.last %}, {% endif %}{% endfor %}];
+
+    const ctx = document.getElementById('progress-chart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: pathLabels,
+            datasets: [{
+                label: 'Completion %',
+                data: pathData,
+                backgroundColor: pathColors.map(c => c + '40'),
+                borderColor: pathColors,
+                borderWidth: 2,
+                borderRadius: 8,
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        color: '#94a3b8',
+                        callback: function(val) { return val + '%'; }
+                    },
+                    grid: { color: 'rgba(255,255,255,0.05)' }
+                },
+                x: {
+                    ticks: { color: '#94a3b8', font: { size: 11 } },
+                    grid: { display: false }
+                }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(ctx) { return ctx.parsed.y + '% complete'; }
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

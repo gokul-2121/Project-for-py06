@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ quiz.title }} - CareerAI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="quiz-container">
+        <!-- Quiz Header -->
+        <div class="quiz-header">
+            <h1>{{ quiz.title }}</h1>
+            <p>{{ quiz.description }}</p>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-bar-container">
+            <div class="progress-bar-fill" id="quiz-progress" style="width: 0%;"></div>
+        </div>
+
+        <!-- Quiz Form -->
+        <form method="POST" id="quiz-form">
+            {% csrf_token %}
+
+            {% for question in questions %}
+            <div class="question-card" id="question-{{ question.id }}" data-question-index="{{ forloop.counter0 }}">
+                <div class="question-number">Question {{ forloop.counter }} of {{ questions|length }}</div>
+                <div class="question-text">{{ question.question_text }}</div>
+                <div class="choices-list">
+                    {% for choice in question.choices.all %}
+                    <div class="choice-item">
+                        <input type="radio"
+                               name="question_{{ question.id }}"
+                               id="choice_{{ choice.id }}"
+                               value="{{ choice.id }}"
+                               {% if answers|default_if_none:"" %}{% endif %}
+                               onchange="updateProgress()">
+                        <label for="choice_{{ choice.id }}">
+                            <span class="choice-radio"></span>
+                            {{ choice.choice_text }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+
+            <!-- Submit -->
+            <div class="quiz-navigation">
+                <span class="quiz-counter" id="answered-count">0 of {{ questions|length }} answered</span>
+                <button type="submit" class="btn btn-primary btn-lg" id="submit-quiz">
+                    <i class="fas fa-paper-plane"></i> Get My Results
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const totalQuestions = {{ questions|length }};
+
+    function updateProgress() {
+        const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+        const percentage = (answered / totalQuestions) * 100;
+
+        document.getElementById('quiz-progress').style.width = percentage + '%';
+        document.getElementById('answered-count').textContent = answered + ' of ' + totalQuestions + ' answered';
+
+        // Enable/disable submit button
+        const submitBtn = document.getElementById('submit-quiz');
+        if (answered === totalQuestions) {
+            submitBtn.disabled = false;
+            submitBtn.style.opacity = '1';
+        }
+    }
+
+    // Run on page load to restore state
+    updateProgress();
+</script>
+{% endblock %}

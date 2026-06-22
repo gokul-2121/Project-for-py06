@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+
+{% block title %}Your Career Results - CareerAI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="results-container">
+        <!-- Results Header -->
+        <div class="results-header">
+            <h1><i class="fas fa-trophy" style="color: var(--accent-orange);"></i> Your Career Matches</h1>
+            <p style="color: var(--text-secondary);">Based on your responses to "{{ response.quiz.title }}"</p>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Taken on {{ response.taken_at|date:"F d, Y" }}</p>
+        </div>
+
+        <!-- Chart -->
+        <div class="chart-container">
+            <h3><i class="fas fa-chart-pie"></i> Career Compatibility Scores</h3>
+            <div style="max-width: 500px; margin: 0 auto;">
+                <canvas id="results-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Career Cards -->
+        <h3 style="font-size: 1.4rem; font-weight: 600; margin-bottom: 1.5rem;">
+            <i class="fas fa-star" style="color: var(--accent-orange);"></i> Top Career Recommendations
+        </h3>
+
+        {% for career in response.recommendations %}
+        <div class="career-card">
+            <div class="career-rank {% if forloop.counter == 1 %}gold{% elif forloop.counter == 2 %}silver{% else %}bronze{% endif %}">
+                #{{ forloop.counter }}
+            </div>
+            <div class="career-info" style="flex: 1;">
+                <h3>
+                    <i class="fas {{ career.icon }}" style="color: {{ career.color }}; margin-right: 8px;"></i>
+                    {{ career.title }}
+                </h3>
+                <div class="career-match" style="color: {{ career.color }};">
+                    <i class="fas fa-bullseye"></i>
+                    Match Score: <span class="percentage">{{ career.score }}%</span>
+                </div>
+                <p class="career-description">{{ career.description }}</p>
+
+                <!-- Skills -->
+                <div style="margin-top: 1rem;">
+                    <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;">Key Skills:</span>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem;">
+                        {% for skill in career.skills %}
+                        <span style="padding: 0.2rem 0.6rem; background: var(--bg-glass); border: 1px solid var(--border-color); border-radius: 20px; font-size: 0.78rem; color: var(--text-secondary);">
+                            {{ skill }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Salary -->
+                <div style="margin-top: 0.8rem; font-size: 0.88rem;">
+                    <i class="fas fa-dollar-sign" style="color: var(--accent-green);"></i>
+                    <span style="color: var(--text-secondary);">Avg Salary:</span>
+                    <span style="color: var(--accent-green); font-weight: 600;">{{ career.avg_salary }}</span>
+                </div>
+
+                <!-- Action -->
+                <div style="margin-top: 1rem;">
+                    <a href="{% url 'career_paths' %}" class="btn btn-sm btn-outline">
+                        <i class="fas fa-road"></i> View Learning Roadmap
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        <!-- Action Buttons -->
+        <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem; flex-wrap: wrap;">
+            <a href="{% url 'quiz_list' %}" class="btn btn-secondary">
+                <i class="fas fa-redo"></i> Take Another Quiz
+            </a>
+            <a href="{% url 'chat_page' %}" class="btn btn-primary">
+                <i class="fas fa-robot"></i> Ask the AI Chatbot
+            </a>
+            <a href="{% url 'career_paths' %}" class="btn btn-teal">
+                <i class="fas fa-road"></i> View Roadmaps
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Build chart data from scores
+    const scores = {{ response.scores|safe }};
+    const labels = [];
+    const data = [];
+    const colors = [];
+
+    const colorMap = {
+        'data_science': '#4f8ef7',
+        'web_dev': '#00d4aa',
+        'ai_ml': '#8b5cf6',
+        'cybersecurity': '#ef4444',
+        'mobile_dev': '#ec4899',
+        'devops': '#f59e0b',
+        'ui_ux': '#14b8a6',
+        'cloud': '#06b6d4',
+        'game_dev': '#a855f7',
+        'blockchain': '#f97316',
+    };
+
+    const nameMap = {
+        'data_science': 'Data Science',
+        'web_dev': 'Web Development',
+        'ai_ml': 'AI/ML',
+        'cybersecurity': 'Cybersecurity',
+        'mobile_dev': 'Mobile Dev',
+        'devops': 'DevOps',
+        'ui_ux': 'UI/UX Design',
+        'cloud': 'Cloud',
+        'game_dev': 'Game Dev',
+        'blockchain': 'Blockchain',
+    };
+
+    for (const [key, value] of Object.entries(scores)) {
+        labels.push(nameMap[key] || key);
+        data.push(value);
+        colors.push(colorMap[key] || '#94a3b8');
+    }
+
+    const ctx = document.getElementById('results-chart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: data,
+                backgroundColor: colors,
+                borderColor: '#0a0f1e',
+                borderWidth: 3,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#94a3b8',
+                        padding: 16,
+                        font: { family: 'Inter', size: 12 }
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ': ' + context.parsed + '%';
+                        }
+                    }
+                }
+            },
+            cutout: '60%',
+        }
+    });
+</script>
+{% endblock %}

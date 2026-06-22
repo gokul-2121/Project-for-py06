@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ career_path.name }} Roadmap - CareerAI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="roadmap-container">
+        <!-- Roadmap Header -->
+        <div class="roadmap-header">
+            <h1>
+                <i class="fas {{ career_path.icon }}" style="color: {{ career_path.color }};"></i>
+                {{ career_path.name }}
+            </h1>
+            <p>{{ career_path.description }}</p>
+            <div class="roadmap-meta">
+                <span class="meta-item">
+                    <i class="fas fa-clock"></i> {{ career_path.estimated_duration }}
+                </span>
+                <span class="meta-item">
+                    <i class="fas fa-signal"></i> {{ career_path.get_difficulty_level_display }}
+                </span>
+                <span class="meta-item">
+                    <i class="fas fa-layer-group"></i> {{ total_milestones }} Milestones
+                </span>
+                <span class="meta-item">
+                    <i class="fas fa-check-circle" style="color: var(--accent-green);"></i> {{ completed_count }} Completed
+                </span>
+            </div>
+        </div>
+
+        <!-- Overall Progress -->
+        <div class="progress-stat-card" style="margin-bottom: 2rem;">
+            <div class="stat-value">{{ percentage }}%</div>
+            <div class="stat-label">Overall Progress</div>
+            <div class="progress-bar-wide">
+                <div class="fill" style="width: {{ percentage }}%;"></div>
+            </div>
+        </div>
+
+        {% csrf_token %}
+
+        <!-- Timeline -->
+        <div class="timeline">
+            {% for item in milestone_data %}
+            <div class="timeline-item {% if item.progress.completed %}completed{% elif forloop.first and not item.progress.completed %}current{% endif %}">
+                <div class="timeline-dot"></div>
+                <div class="milestone-card {% if item.progress.completed %}completed{% endif %}">
+                    <div class="milestone-header">
+                        <span class="milestone-title">
+                            <strong>Step {{ forloop.counter }}:</strong> {{ item.milestone.title }}
+                        </span>
+                        <span class="milestone-status {% if item.progress.completed %}completed{% else %}pending{% endif %}">
+                            {% if item.progress.completed %}
+                                <i class="fas fa-check"></i> Completed
+                            {% else %}
+                                <i class="fas fa-hourglass-half"></i> Pending
+                            {% endif %}
+                        </span>
+                    </div>
+                    <p class="milestone-description">{{ item.milestone.description }}</p>
+
+                    {% if item.resources %}
+                    <div class="milestone-resources">
+                        {% for resource in item.resources %}
+                        <a href="{{ resource }}" target="_blank" class="resource-link">
+                            <i class="fas fa-external-link-alt"></i> {{ resource|truncatechars:40 }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <button class="milestone-toggle {% if item.progress.completed %}completed{% endif %}"
+                            data-milestone-id="{{ item.milestone.id }}">
+                        {% if item.progress.completed %}
+                            <i class="fas fa-check-circle"></i> Completed
+                        {% else %}
+                            <i class="far fa-circle"></i> Mark Complete
+                        {% endif %}
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Back Button -->
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="{% url 'career_paths' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Career Paths
+            </a>
+            <a href="{% url 'progress_dashboard' %}" class="btn btn-primary" style="margin-left: 0.5rem;">
+                <i class="fas fa-chart-line"></i> View Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

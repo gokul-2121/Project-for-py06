@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI Career Chatbot - CareerAI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="chat-container">
+        <!-- Chat Header -->
+        <div class="chat-header">
+            <h1><i class="fas fa-robot" style="color: var(--accent-blue);"></i> AI Career Advisor</h1>
+            <p>Ask me anything about careers, skills, salaries, and learning paths</p>
+        </div>
+
+        <!-- Chat Messages -->
+        <div class="chat-messages" id="chat-messages">
+            <!-- Welcome message -->
+            <div class="message bot">
+                <div class="message-avatar"><i class="fas fa-robot"></i></div>
+                <div class="message-bubble">
+                    Hello! 👋 I'm your AI Career Advisor. I can help you with:<br><br>
+                    • Career information & advice<br>
+                    • Salary expectations<br>
+                    • Required skills for different careers<br>
+                    • Learning roadmaps<br>
+                    • Interview & resume tips<br><br>
+                    What would you like to know about?
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Replies -->
+        <div class="quick-replies" id="quick-replies">
+            <button class="quick-reply-btn" onclick="quickReply('Tell me about data science')">Data Science</button>
+            <button class="quick-reply-btn" onclick="quickReply('Web development careers')">Web Development</button>
+            <button class="quick-reply-btn" onclick="quickReply('AI and machine learning')">AI/ML</button>
+            <button class="quick-reply-btn" onclick="quickReply('Interview tips')">Interview Tips</button>
+        </div>
+
+        <!-- Chat Input -->
+        <div class="chat-input-container">
+            <input type="text"
+                   class="chat-input"
+                   id="chat-input"
+                   placeholder="Type your question here..."
+                   autocomplete="off">
+            <button class="chat-send-btn" id="chat-send-btn">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/chatbot.js' %}"></script>
+<script>
+    function quickReply(text) {
+        document.getElementById('chat-input').value = text;
+        document.getElementById('chat-send-btn').click();
+    }
+</script>
+{% endblock %}

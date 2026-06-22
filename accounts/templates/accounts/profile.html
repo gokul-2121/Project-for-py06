@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - CareerAI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="profile-container">
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="profile-avatar">
+                {{ user.username|first|upper }}
+            </div>
+            <div class="profile-info">
+                <h1>{{ user.get_full_name|default:user.username }}</h1>
+                <p><i class="fas fa-envelope"></i> {{ user.email|default:"No email set" }}</p>
+                <p><i class="fas fa-calendar"></i> Member since {{ user.date_joined|date:"M Y" }}</p>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="progress-grid" style="margin-bottom: 2rem;">
+            <div class="progress-stat-card">
+                <div class="stat-value">{{ quiz_results.count }}</div>
+                <div class="stat-label">Assessments Taken</div>
+            </div>
+            <div class="progress-stat-card">
+                <div class="stat-value">{{ progress_count }}</div>
+                <div class="stat-label">Milestones Completed</div>
+            </div>
+        </div>
+
+        <!-- Edit Profile Form -->
+        <div class="form-card" style="max-width: 100%;">
+            <h2 style="font-size: 1.4rem; margin-bottom: 1.5rem;">
+                <i class="fas fa-edit" style="color: var(--accent-blue);"></i> Edit Profile
+            </h2>
+
+            <form method="POST" id="profile-form">
+                {% csrf_token %}
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label for="id_username">Username</label>
+                        {{ user_form.username }}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_email">Email</label>
+                        {{ user_form.email }}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_first_name">First Name</label>
+                        {{ user_form.first_name }}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_last_name">Last Name</label>
+                        {{ user_form.last_name }}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="id_current_role">Current Role</label>
+                    {{ profile_form.current_role }}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_experience_level">Experience Level</label>
+                    {{ profile_form.experience_level }}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_interests">Career Interests</label>
+                    {{ profile_form.interests }}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_bio">Bio</label>
+                    {{ profile_form.bio }}
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Recent Assessment Results -->
+        {% if quiz_results %}
+        <div class="form-card" style="max-width: 100%; margin-top: 1.5rem;">
+            <h2 style="font-size: 1.4rem; margin-bottom: 1.5rem;">
+                <i class="fas fa-history" style="color: var(--accent-purple);"></i> Recent Assessments
+            </h2>
+            {% for result in quiz_results %}
+            <div class="career-path-card" style="margin-bottom: 0.8rem;">
+                <div class="career-path-icon" style="background: rgba(139, 92, 246, 0.15); color: var(--accent-purple);">
+                    <i class="fas fa-clipboard-check"></i>
+                </div>
+                <div class="career-path-info">
+                    <h3>{{ result.quiz.title }}</h3>
+                    <p>Top Match: {{ result.recommended_career }} • Taken {{ result.taken_at|date:"M d, Y" }}</p>
+                </div>
+                <a href="{% url 'quiz_results' result.id %}" class="btn btn-sm btn-outline">View</a>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
